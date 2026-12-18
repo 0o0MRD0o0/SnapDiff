@@ -1,0 +1,17 @@
+# build outputs
+/build/
+/build-cmake/
+*.obj
+*.res
+*.pdb
+*.ilk
+*.exe
+
+# snapshots / local reports
+*.ass
+*.tmp
+
+# IDE / editor
+.vs/
+.vscode/
+*.user
