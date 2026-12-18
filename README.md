@@ -121,7 +121,7 @@ same import libraries).
 | File | `build\SnapDiff.exe` |
 | Size | 467,456 bytes (456 KB) |
 | Version | 1.1.0.0 |
-| SHA-256 | `5AF916AD350F553D4D1EC16695E635EBE0F8FFF546EC5E1496C8B081BB07A4BD` |
+| SHA-256 | `D28F9851B7E3ACBFE86D6D259298A7A3B9C5F5E8075242D1E0076A24E036D487` |
 | Subsystem | Windows GUI, x64 |
 | Icon | `IDI_APPICON` (1), 16–256 px PNG entries, loaded with `LoadImageW` for big + small |
 | Embedded manifest | `asInvoker`, `perMonitorV2`, `longPathAware` |
@@ -335,11 +335,11 @@ diff: total=5 disk +3 ~1 -1 | reg +0 ~0 -0
   + ...\selftest\fixture\gamma\new.dll
 export: json=1 csv=1 txt=1
 snapshot file: 606 bytes for 7 items
-registry: keys=818016 values=1264967 denied=2134 in 20000ms
-registry snapshot: save=1 load=1 keys=818016/818016 values=1264967/1264967
+registry: keys=818048 values=1265083 denied=2134 in 19891ms
+registry snapshot: save=1 load=1 keys=818048/818048 values=1265083/1265083
 sample: HKCC\Software\Fonts\LogPixels = 0x00000060 (96)
-registry rescan: keys=818016 values=1264967 denied=2134 | self-diff +0 ~3 -0
-HKLM\DRIVERS keys: 0 vs 0  | hklmChildren=6 driversListed=0 driversOpenFail=0 enumErr=0
+registry rescan: keys=818048 values=1265083 denied=2134 | self-diff +0 ~0 -0
+HKLM\DRIVERS keys: 0 vs 0  | hklmChildren=7 driversListed=1 driversOpenFail=0 enumErr=0
 RESULT: PASS
 ```
 
@@ -350,16 +350,16 @@ Self-test notes:
 - The fixture is removed at the start of every run, so repeated runs give the same result even
   after an interrupted or dirty previous run (verified with two consecutive runs: `PASS`, `PASS`).
 - The registry rescan line shows how many live values changed between two back-to-back registry
-  sweeps (3 in the run above). This is expected background churn, not a defect.
-- In the delivered run the `HKLM\DRIVERS` diagnostic showed `hklmChildren=6 driversListed=0` —
-  `HKLM\DRIVERS` was simply not present in that snapshot (it is a dynamic hive and is excluded
-  from the scan either way); `keys: 0 vs 0` confirms it never leaks into a snapshot.
+  sweeps (0 in the run above; typically 0–25). This is expected background churn, not a defect.
+- In the delivered run the `HKLM\DRIVERS` diagnostic showed `hklmChildren=7 driversListed=1` —
+  the kernel listed a transient `DRIVERS` subkey under `HKLM`, and the noise rule kept it out of
+  the snapshot: `HKLM\DRIVERS keys: 0 vs 0`.
 
 ### Measured performance (this machine, non-elevated token)
 
 | Phase | Result |
 |---|---|
-| Registry scan (5 hives, 64-bit view, noise list on) | 818,016 keys / 1,264,967 values in **20.0 s** (~2,134 keys denied), 8 threads |
+| Registry scan (5 hives, 64-bit view, noise list on) | 818,048 keys / 1,265,083 values in **19.9 s** (~2,134 keys denied), 8 threads |
 | Registry snapshot size | ≈79 MB on disk (LZNT1) |
 | Disk scan of `D:` (~200 entries, 88.0 MB used) | well under 1 s; snapshot file ≈79.2 MB (dominated by the registry stream) |
 | Diff of two registry snapshots (~2M items) | runs in the background compare worker; in the self-test the two full registry sweeps (~20 s each), snapshot save/load, and the diff complete in 43 s total |
@@ -421,7 +421,7 @@ Self-test notes:
 ## Verification checklist
 
 - `build.bat` completes and prints the built exe path; exe size 467,456 bytes (456 KB), SHA-256
-  `5AF916AD350F553D4D1EC16695E635EBE0F8FFF546EC5E1496C8B081BB07A4BD`, VERSIONINFO 1.1.0.0
+  `D28F9851B7E3ACBFE86D6D259298A7A3B9C5F5E8075242D1E0076A24E036D487`, VERSIONINFO 1.1.0.0
   (`ProductName=SnapDiff`, `OriginalFilename=SnapDiff.exe`).
 - `Icon.ExtractAssociatedIcon` on the exe returns the embedded tile/ring/pulse icon; the title bar
   shows it in live captures.
